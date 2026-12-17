@@ -96,6 +96,11 @@ a:hover { color: var(--green); text-shadow: var(--glow); text-decoration: underl
 .lang-switch button:hover { color: var(--green); }
 .lang-switch button.active { color: var(--green); text-shadow: var(--glow); }
 
+/* the dev site has separate pages per language: the switcher is links */
+.lang-switch a { color: var(--fg-dim); text-decoration: none; }
+.lang-switch a:hover { color: var(--green); text-decoration: none; }
+.lang-switch a.active { color: var(--green); text-shadow: var(--glow); }
+
 /* ---------------------------- language switch ---------------------------- */
 
 html[data-lang="ru"] .lang.en { display: none; }

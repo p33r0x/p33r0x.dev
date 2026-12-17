@@ -236,25 +236,38 @@ def build_nav(lang: str, current: str) -> str:
     return "\n      ".join(items)
 
 
-def other_lang_link(page: dict, lang: str):
-    """The language-switch target for a page: its twin, else the other home."""
+def lang_switch_html(lang: str, self_href: str, other_href: str) -> str:
+    """The RU/EN switcher in the p33r0x.io style: two links with a separator,
+    the current language active. The dev site has separate pages per language,
+    so the switcher navigates to the twin page."""
+
+    def btn(l: str, href: str) -> str:
+        cls = ' class="active"' if l == lang else ""
+        return f'<a href="{href}"{cls}>{l.upper()}</a>'
+
+    ru_href = self_href if lang == "ru" else other_href
+    en_href = self_href if lang == "en" else other_href
+    return ('<span class="lang-switch">' + btn("ru", ru_href) +
+            '<span class="sep">/</span>' + btn("en", en_href) + "</span>")
+
+
+def twin_href(page: dict, lang: str) -> str:
+    """The other-language page of a document: its twin, else the other home."""
     other = "en" if lang == "ru" else "ru"
-    label = other.upper()
     if other in page["src"]:
-        return f"../{other}/{page['slug']}.html", label
-    return f"../{other}/index.html", label
+        return f"../{other}/{page['slug']}.html"
+    return f"../{other}/index.html"
 
 
 def render_doc_page(templates: Path, lang: str, title: str, nav_current: str,
                     content: str, toc: str, page: dict) -> str:
-    other_url, other_label = other_lang_link(page, lang)
     return fill(load_template(templates, "doc.html"), {
         "lang": lang,
         "title": f"{title} — p33r0x docs",
         "nav": build_nav(lang, nav_current),
         "content": insert_toc(content, toc),
-        "other_url": other_url,
-        "other_label": other_label,
+        "lang_switch": lang_switch_html(
+            lang, f"{page['slug']}.html", twin_href(page, lang)),
     })
 
 
@@ -341,7 +354,6 @@ def style_doxygen_tree(api_dir: Path, lang_dir: Path, site_root: Path,
     css_name = "p33r0x-doxygen.css"
     shutil.copyfile(HERE / "theme" / "doxygen.css", api_dir / css_name)
     other = "en" if lang == "ru" else "ru"
-    other_label = other.upper()
     for page in sorted(api_dir.rglob("*.html")):
         rel_css = _rel(api_dir, page.parent)
         rel_lang = _rel(lang_dir, page.parent)
@@ -364,9 +376,8 @@ def style_doxygen_tree(api_dir: Path, lang_dir: Path, site_root: Path,
             '<span class="wordmark">p33r0x</span>'
             '<span class="wordmark-dim">docs</span></a>'
             f'<nav>{"".join(nav)}'
-            f'<span class="lang-switch">'
-            f'<a href="{rel_other}{page.name}">{other_label}</a>'
-            "</span></nav>"
+            + lang_switch_html(lang, page.name, f"{rel_other}{page.name}") +
+            "</nav>"
             "</header>"
         )
         html = page.read_text(encoding="utf-8")
@@ -434,8 +445,9 @@ def main() -> None:
             "title": f"{title} — p33r0x docs",
             "nav": build_nav(lang, "index.html"),
             "content": content,
-            "other_url": f"../{'en' if lang == 'ru' else 'ru'}/index.html",
-            "other_label": "EN" if lang == "ru" else "RU",
+            "lang_switch": lang_switch_html(
+                lang, "index.html",
+                f"../{'en' if lang == 'ru' else 'ru'}/index.html"),
         })
         (out / lang).mkdir(exist_ok=True)
         (out / lang / "index.html").write_text(page, encoding="utf-8")

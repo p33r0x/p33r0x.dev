@@ -257,10 +257,28 @@ a:hover {
   text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
 }
 
+.p33r0x-docs-header .lang-switch {
+  display: flex;
+  align-items: center;
+}
+
+.p33r0x-docs-header .lang-switch .sep {
+  color: #17331f;
+  margin: 0 2px;
+}
+
 .p33r0x-docs-header .lang-switch a {
   color: #5f7a66;
+  text-decoration: none;
 }
 
 .p33r0x-docs-header .lang-switch a:hover {
   color: #33ff77;
+  text-decoration: none;
+  text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
+}
+
+.p33r0x-docs-header .lang-switch a.active {
+  color: #33ff77;
+  text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
 }
