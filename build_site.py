@@ -138,6 +138,36 @@ DOC_LINKS = {
 
 MD = mistune.create_markdown(plugins=["table", "task_lists"])
 
+# Active-content patterns that must never appear in the markdown sources
+# outside fenced code blocks. The builder serves the sources as HTML and
+# mistune passes raw HTML through; the sources are trusted repo content and
+# this guard is the supply-chain line: a hostile edit fails the build
+# instead of reaching the visitors. Fenced code is escaped by the converter
+# and skipped by the check.
+_DANGEROUS = re.compile(
+    r"<\s*(script|iframe|object|embed|svg|math|meta|link|base|form)\b"
+    # event handlers: on + 3+ letters (onclick/onload/oncut...) — the {3,}
+    # keeps ordinary prose words like "only=" out of the pattern
+    r"|\son[a-z]{3,}\s*=|javascript:", re.IGNORECASE)
+
+
+def check_source(path: Path, text: str) -> None:
+    """Fail the build when a markdown source carries active content outside
+    fenced code blocks."""
+    in_fence = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith(("```", "~~~")):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = _DANGEROUS.search(line)
+        if m:
+            sys.exit(
+                f"error: {path}:{i}: active content in the markdown source "
+                f"({m.group(0)!r}) — the builder serves the sources as HTML; "
+                f"remove it or move it into a fenced code block")
+
 _TAG_RE = re.compile(r"<[^>]+>")
 _HEADING_RE = re.compile(r"<h([23])>(.*?)</h\1>", re.S)
 
@@ -463,7 +493,9 @@ def main() -> None:
             if not src_path.is_file():
                 print(f"warning: missing source {src_path} — skipped")
                 continue
-            body = MD(src_path.read_text(encoding="utf-8"))
+            text = src_path.read_text(encoding="utf-8")
+            check_source(src_path, text)
+            body = MD(text)
             body, headings = add_heading_ids(body)
             toc = build_toc(headings, lang)
             body = remap_links(body, lang)

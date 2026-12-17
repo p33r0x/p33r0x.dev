@@ -53,6 +53,11 @@ repository; both language trees render the full set.
 Any static host: copy `site/` into the nginx root (or publish via GitHub
 Pages). There is no server-side logic.
 
+The nginx site template (a server-config include with TLS, the security
+headers, the CSP and the caching) lives in `nginx/p33r0x-dev.conf`; the
+deployment package installs it together with the site under
+`/usr/share/p33r0x/site-dev`.
+
 Russian version: [README.ru.md](README.ru.md).
 
 SPDX-License-Identifier: GPL-3.0-or-later

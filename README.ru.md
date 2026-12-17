@@ -54,6 +54,10 @@ site/
 Любой статический хостинг: скопировать `site/` в корень nginx (или
 опубликовать через GitHub Pages). Серверной логики нет.
 
+Шаблон nginx-сайта (include для серверного конфига с TLS, защитными
+заголовками, CSP и кэшированием) — в `nginx/p33r0x-dev.conf`; пакет
+развёртывания ставит его вместе с сайтом в `/usr/share/p33r0x/site-dev`.
+
 Английская версия: [README.md](README.md).
 
 SPDX-License-Identifier: GPL-3.0-or-later
