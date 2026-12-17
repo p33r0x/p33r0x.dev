@@ -41,11 +41,12 @@ site/
 ├── ru/          Russian docs: plan, versioning, i18n, risks, phase0,
 │                core README, bot README + api/ (core Doxygen RU)
 │                + api-bot/ (bot Doxygen RU)
-└── en/          English docs: core README, bot README + api/ + api-bot/
+└── en/          English docs: the full set (plan, versioning, i18n,
+│                 risks, phase0, readmes) + api/ + api-bot/
 ```
 
-PLAN.md, VERSIONING.md, I18N.md, RISKS.md and PHASE0.md exist in Russian
-only — the English index links them with a "(RU)" note.
+All project documents are bilingual — `.ru.md` / `.en.md` pairs in the core
+repository; both language trees render the full set.
 
 ## Deployment
 

@@ -53,28 +53,32 @@ PAGES = [
     },
     {
         "slug": "plan",
-        "src": {"ru": ("core", "PLAN.md")},
-        "title": {"ru": "План разработки"},
+        "src": {"ru": ("core", "PLAN.ru.md"), "en": ("core", "PLAN.en.md")},
+        "title": {"ru": "План разработки", "en": "Development plan"},
     },
     {
         "slug": "versioning",
-        "src": {"ru": ("core", "docs/VERSIONING.md")},
-        "title": {"ru": "Версионность протокола"},
+        "src": {"ru": ("core", "docs/VERSIONING.ru.md"),
+                "en": ("core", "docs/VERSIONING.en.md")},
+        "title": {"ru": "Версионность протокола", "en": "Protocol versioning"},
     },
     {
         "slug": "i18n",
-        "src": {"ru": ("core", "docs/I18N.md")},
-        "title": {"ru": "Локализация (gettext)"},
+        "src": {"ru": ("core", "docs/I18N.ru.md"),
+                "en": ("core", "docs/I18N.en.md")},
+        "title": {"ru": "Локализация (gettext)", "en": "Localization (gettext)"},
     },
     {
         "slug": "risks",
-        "src": {"ru": ("core", "docs/RISKS.md")},
-        "title": {"ru": "Риски проекта"},
+        "src": {"ru": ("core", "docs/RISKS.ru.md"),
+                "en": ("core", "docs/RISKS.en.md")},
+        "title": {"ru": "Риски проекта", "en": "Project risks"},
     },
     {
         "slug": "phase0",
-        "src": {"ru": ("core", "docs/PHASE0.md")},
-        "title": {"ru": "Крипто-PoC (фаза 0)"},
+        "src": {"ru": ("core", "docs/PHASE0.ru.md"),
+                "en": ("core", "docs/PHASE0.en.md")},
+        "title": {"ru": "Крипто-PoC (фаза 0)", "en": "Crypto PoC (phase 0)"},
     },
     {
         "slug": "security",
@@ -99,6 +103,11 @@ NAV = {
     ],
     "en": [
         ("index.html", "docs"),
+        ("plan.html", "plan"),
+        ("versioning.html", "versioning"),
+        ("i18n.html", "i18n"),
+        ("risks.html", "risks"),
+        ("phase0.html", "phase0"),
         ("readme.html", "readme"),
         ("bot.html", "bot"),
         ("api/index.html", "API"),
@@ -110,11 +119,16 @@ NAV = {
 # Local markdown links remapped into the site: basename -> per-language
 # href (relative to a page of that language).
 DOC_LINKS = {
-    "PLAN.md": {"ru": "plan.html", "en": "../ru/plan.html"},
-    "VERSIONING.md": {"ru": "versioning.html", "en": "../ru/versioning.html"},
-    "I18N.md": {"ru": "i18n.html", "en": "../ru/i18n.html"},
-    "RISKS.md": {"ru": "risks.html", "en": "../ru/risks.html"},
-    "PHASE0.md": {"ru": "phase0.html", "en": "../ru/phase0.html"},
+    "PLAN.ru.md": {"ru": "plan.html", "en": "../ru/plan.html"},
+    "PLAN.en.md": {"ru": "../en/plan.html", "en": "plan.html"},
+    "VERSIONING.ru.md": {"ru": "versioning.html", "en": "../ru/versioning.html"},
+    "VERSIONING.en.md": {"ru": "../en/versioning.html", "en": "versioning.html"},
+    "I18N.ru.md": {"ru": "i18n.html", "en": "../ru/i18n.html"},
+    "I18N.en.md": {"ru": "../en/i18n.html", "en": "i18n.html"},
+    "RISKS.ru.md": {"ru": "risks.html", "en": "../ru/risks.html"},
+    "RISKS.en.md": {"ru": "../en/risks.html", "en": "risks.html"},
+    "PHASE0.ru.md": {"ru": "phase0.html", "en": "../ru/phase0.html"},
+    "PHASE0.en.md": {"ru": "../en/phase0.html", "en": "phase0.html"},
     "README.ru.md": {"ru": "readme.html", "en": "../ru/readme.html"},
     "README.en.md": {"ru": "../en/readme.html", "en": "readme.html"},
     "SECURITY.md": {"ru": "security.html", "en": "../ru/security.html"},
@@ -264,15 +278,19 @@ def index_cards(lang: str) -> str:
         ]
     else:
         cards = [
+            ("plan.html", "Development plan",
+             "Architecture, crypto, protocol, phases."),
+            ("versioning.html", "Protocol versioning",
+             "Crypto suites, migration, the PQ path."),
+            ("i18n.html", "Localization (gettext)",
+             "Design and workflow."),
+            ("risks.html", "Project risks", "The risk register."),
+            ("phase0.html", "Crypto PoC (phase 0)",
+             "Verification of the GOST primitives."),
             ("readme.html", "Core README", "Build, install, CLI."),
             ("bot.html", "Bot README", "The IRC rendezvous bot."),
             ("api/index.html", "Core API (Doxygen)", "The core code reference: EN and RU."),
             ("api-bot/index.html", "Bot API (Doxygen)", "The bot code reference: EN and RU."),
-            ("../ru/plan.html", "Development plan", "RU only."),
-            ("../ru/versioning.html", "Protocol versioning", "RU only."),
-            ("../ru/i18n.html", "Localization", "RU only."),
-            ("../ru/risks.html", "Risks", "RU only."),
-            ("../ru/phase0.html", "Crypto PoC (phase 0)", "RU only."),
         ]
     out = []
     for href, name, desc in cards:
