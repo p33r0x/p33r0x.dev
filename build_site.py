@@ -491,8 +491,16 @@ def main() -> None:
         for lang, (repo, rel) in page["src"].items():
             src_path = roots[repo] / rel
             if not src_path.is_file():
-                print(f"warning: missing source {src_path} — skipped")
-                continue
+                if page.get("optional"):
+                    print(f"warning: missing optional source {src_path} — skipped")
+                    continue
+                # A required document missing means the repository checkout
+                # is stale (e.g. the ebuild cloned an old commit): fail loudly
+                # instead of deploying an incomplete site.
+                sys.exit(
+                    f"error: missing required source {src_path} — the site "
+                    f"must be complete; make the repository checkouts up to "
+                    f"date (the build clones them from GitHub)")
             text = src_path.read_text(encoding="utf-8")
             check_source(src_path, text)
             body = MD(text)
