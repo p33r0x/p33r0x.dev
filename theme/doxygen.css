@@ -1,0 +1,237 @@
+/* p33r0x console theme for the Doxygen output (p33r0x.dev only).
+   Loaded after doxygen.css: the html:root selector ties doxygen's own
+   dark-mode block on specificity and wins on source order, so this
+   palette applies regardless of the system light/dark preference.
+   Same palette as p33r0x.io / the docs site.
+
+   SPDX-License-Identifier: GPL-3.0-or-later */
+
+html {
+  color-scheme: dark;
+}
+
+html:root {
+  /* fonts: the console stack everywhere */
+  --font-family-normal: "JetBrains Mono", "Fira Code", "Cascadia Code",
+                        ui-monospace, "SF Mono", Menlo, Consolas,
+                        "Liberation Mono", monospace;
+  --font-family-monospace: "JetBrains Mono", "Fira Code", "Cascadia Code",
+                           ui-monospace, "SF Mono", Menlo, Consolas,
+                           "Liberation Mono", monospace;
+  --font-family-title: "JetBrains Mono", "Fira Code", "Cascadia Code",
+                       ui-monospace, "SF Mono", Menlo, Consolas,
+                       "Liberation Mono", monospace;
+  --font-family-nav: "JetBrains Mono", "Fira Code", "Cascadia Code",
+                     ui-monospace, "SF Mono", Menlo, Consolas,
+                     "Liberation Mono", monospace;
+  --font-family-toc: "JetBrains Mono", "Fira Code", "Cascadia Code",
+                     ui-monospace, "SF Mono", Menlo, Consolas,
+                     "Liberation Mono", monospace;
+  --font-family-search: "JetBrains Mono", "Fira Code", "Cascadia Code",
+                        ui-monospace, "SF Mono", Menlo, Consolas,
+                        "Liberation Mono", monospace;
+
+  /* page, text, links */
+  --page-background-color: #050805;
+  --page-foreground-color: #a9c6b1;
+  --page-link-color: #2fe86a;
+  --page-visited-link-color: #27b357;
+  --page-external-link-color: #ffb454;
+
+  /* header / title / footer */
+  --header-background-color: #050805;
+  --title-background-color: #050805;
+  --header-separator-color: #17331f;
+  --title-separator-color: #17331f;
+  --footer-foreground-color: #5f7a66;
+  --group-header-color: #33ff77;
+  --group-header-separator-color: #17331f;
+
+  /* code fragments */
+  --fragment-background-color: #030503;
+  --fragment-foreground-color: #a9c6b1;
+  --fragment-border-color: #17331f;
+  --fragment-lineno-background-color: #050805;
+  --fragment-lineno-foreground-color: #3d5443;
+  --fragment-lineno-border-color: #17331f;
+  --fragment-lineno-link-bg-color: #0a100a;
+  --fragment-lineno-link-fg-color: #5f7a66;
+  --fragment-lineno-link-hover-bg-color: #17331f;
+  --fragment-lineno-link-hover-fg-color: #33ff77;
+  --fragment-copy-ok-color: #33ff77;
+
+  /* syntax colors */
+  --code-keyword-color: #33ff77;
+  --code-type-keyword-color: #7dffb0;
+  --code-flow-keyword-color: #ffb454;
+  --code-comment-color: #5f7a66;
+  --code-preprocessor-color: #ffb454;
+  --code-string-literal-color: #9fdfb0;
+  --code-char-literal-color: #2fe86a;
+
+  /* member declarations / definitions */
+  --memdecl-background-color: #0a100a;
+  --memdecl-foreground-color: #a9c6b1;
+  --memdecl-border-color: #17331f;
+  --memdecl-template-color: #ffb454;
+  --memdef-border-color: #17331f;
+  --memdef-param-name-color: #ffb454;
+  --memdef-proto-background-color: #030503;
+  --memdef-proto-text-color: #a9c6b1;
+  --memdef-template-color: #ffb454;
+  --memdef-title-background-color: #0a100a;
+
+  /* tables */
+  --table-cell-border-color: #17331f;
+  --table-header-background-color: #0a100a;
+  --table-header-foreground-color: #2fe86a;
+
+  /* toc / navigation */
+  --toc-background-color: #050805;
+  --toc-border-color: #17331f;
+  --toc-header-color: #33ff77;
+  --nav-background-color: #050805;
+  --nav-border-color: #17331f;
+  --nav-foreground-color: #a9c6b1;
+  --nav-text-normal-color: #a9c6b1;
+  --nav-breadcrumb-separator-color: #17331f;
+  --nav-breadcrumb-active-bg: #0a100a;
+  --nav-breadcrumb-color: #a9c6b1;
+  --nav-splitbar-bg-color: #0a100a;
+  --nav-splitbar-handle-color: #17331f;
+  --nav-menu-background-color: #050805;
+  --nav-menu-foreground-color: #a9c6b1;
+  --nav-menu-active-bg: #0a100a;
+  --nav-menu-active-color: #33ff77;
+  --nav-menu-button-color: #2fe86a;
+  --nav-arrow-color: #5f7a66;
+  --nav-arrow-selected-color: #2fe86a;
+
+  /* blockquote / labels / index */
+  --blockquote-background-color: #0a100a;
+  --blockquote-border-color: #2fe86a;
+  --label-background-color: #17331f;
+  --label-foreground-color: #a9c6b1;
+  --label-left-top-border-color: #17331f;
+  --label-right-bottom-border-color: #17331f;
+  --index-odd-item-bg-color: #050805;
+  --index-even-item-bg-color: #0a100a;
+  --index-header-color: #33ff77;
+  --index-separator-color: #17331f;
+
+  /* search */
+  --search-background-color: #050805;
+  --search-foreground-color: #a9c6b1;
+  --search-box-border-color: #17331f;
+  --search-filter-background-color: #0a100a;
+  --search-filter-border-color: #17331f;
+  --search-filter-foreground-color: #a9c6b1;
+  --search-filter-highlight-bg-color: #17331f;
+  --search-filter-highlight-text-color: #33ff77;
+  --search-results-background-color: #050805;
+  --search-results-border-color: #17331f;
+  --search-results-foreground-color: #a9c6b1;
+  --search-active-color: #33ff77;
+
+  /* tooltips */
+  --tooltip-background-color: #0a100a;
+  --tooltip-foreground-color: #a9c6b1;
+  --tooltip-border-color: #17331f;
+  --tooltip-arrow-background-color: #0a100a;
+  --tooltip-link-color: #2fe86a;
+  --tooltip-declaration-color: #ffb454;
+  --tooltip-doc-color: #a9c6b1;
+
+  /* scrollbars / icons / misc */
+  --scrollbar-background-color: #050805;
+  --scrollbar-thumb-color: #17331f;
+  --icon-background-color: #050805;
+  --icon-foreground-color: #5f7a66;
+  --icon-folder-border-color: #17331f;
+  --icon-folder-fill-color: #0a100a;
+  --icon-folder-open-fill-color: #17331f;
+  --icon-doc-border-color: #17331f;
+  --icon-doc-fill-color: #0a100a;
+  --fold-line-color: #17331f;
+  --glow-color: rgba(51, 255, 119, 0.25);
+  --citation-label-color: #ffb454;
+
+  /* notes / todo / warnings */
+  --note-color-bg: #0a100a;
+  --note-color-hl: #2fe86a;
+  --note-color-text: #a9c6b1;
+  --todo-color-bg: #0a100a;
+  --todo-color-hl: #ffb454;
+  --todo-color-text: #a9c6b1;
+  --warning-color-bg: #0a100a;
+  --warning-color-hl: #ffb454;
+  --warning-color-text: #a9c6b1;
+  --deprecated-color-bg: #0a100a;
+  --deprecated-color-hl: #5f7a66;
+  --deprecated-color-text: #a9c6b1;
+  --bug-color-bg: #0a100a;
+  --bug-color-hl: #e06c75;
+  --bug-color-text: #a9c6b1;
+  --test-color-bg: #0a100a;
+  --test-color-hl: #2fe86a;
+  --test-color-text: #a9c6b1;
+  --invariant-color-bg: #0a100a;
+  --invariant-color-hl: #5f7a66;
+  --invariant-color-text: #a9c6b1;
+  --satisfies-color-bg: #0a100a;
+  --satisfies-color-hl: #5f7a66;
+  --satisfies-color-text: #a9c6b1;
+  --verifies-color-bg: #0a100a;
+  --verifies-color-hl: #5f7a66;
+  --verifies-color-text: #a9c6b1;
+}
+
+/* --- element-level touches the variables do not cover --- */
+
+a:hover {
+  text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
+}
+
+#projectname {
+  color: #33ff77;
+  text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
+  letter-spacing: 2px;
+}
+
+/* --- the injected top bar --- */
+
+.p33r0x-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  background: #050805;
+  border-bottom: 1px solid #17331f;
+  font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace,
+               "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+}
+
+.p33r0x-topbar a {
+  color: #2fe86a;
+  text-decoration: none;
+}
+
+.p33r0x-topbar a:hover {
+  color: #33ff77;
+  text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
+}
+
+.p33r0x-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.p33r0x-topbar-links {
+  display: flex;
+  gap: 14px;
+}

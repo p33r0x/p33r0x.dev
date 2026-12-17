@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -30,6 +31,8 @@ try:
     import mistune
 except ImportError:
     sys.exit("error: mistune not found — install dev-python/mistune")
+
+HERE = Path(__file__).resolve().parent
 
 # --- page definitions --------------------------------------------------------
 #
@@ -91,6 +94,7 @@ NAV = {
         ("risks.html", "риски"),
         ("phase0.html", "фаза 0"),
         ("api/index.html", "API"),
+        ("api-bot/index.html", "API бота"),
         ("https://github.com/p33r0x", "GitHub"),
     ],
     "en": [
@@ -98,6 +102,7 @@ NAV = {
         ("readme.html", "readme"),
         ("bot.html", "bot"),
         ("api/index.html", "API"),
+        ("api-bot/index.html", "bot API"),
         ("https://github.com/p33r0x", "GitHub"),
     ],
 }
@@ -254,13 +259,15 @@ def index_cards(lang: str) -> str:
              "Проверка криптографических примитивов. (RU)"),
             ("readme.html", "README ядра", "Сборка, установка, CLI."),
             ("bot.html", "README бота", "IRC-бот rendezvous."),
-            ("api/index.html", "API (Doxygen)", "Справочник кода: EN и RU."),
+            ("api/index.html", "API ядра (Doxygen)", "Справочник кода ядра: EN и RU."),
+            ("api-bot/index.html", "API бота (Doxygen)", "Справочник кода бота: EN и RU."),
         ]
     else:
         cards = [
             ("readme.html", "Core README", "Build, install, CLI."),
             ("bot.html", "Bot README", "The IRC rendezvous bot."),
-            ("api/index.html", "API (Doxygen)", "The code reference: EN and RU."),
+            ("api/index.html", "Core API (Doxygen)", "The core code reference: EN and RU."),
+            ("api-bot/index.html", "Bot API (Doxygen)", "The bot code reference: EN and RU."),
             ("../ru/plan.html", "Development plan", "RU only."),
             ("../ru/versioning.html", "Protocol versioning", "RU only."),
             ("../ru/i18n.html", "Localization", "RU only."),
@@ -279,27 +286,65 @@ def index_cards(lang: str) -> str:
 # --- Doxygen ------------------------------------------------------------------
 
 
-def ensure_doxygen(core: Path, out: Path) -> None:
-    """Copy the core Doxygen output (EN + RU) into the site; build it first
-    when missing."""
-    src = {"en": core / "build/dev/docs/en/html",
-           "ru": core / "build/dev/docs/ru/html"}
-    if not all(p.is_dir() for p in src.values()):
-        build_dir = core / "build/dev"
-        if not build_dir.is_dir():
+def doxygen_src(repo: Path, required: bool):
+    """The repo's Doxygen output (build/dev/docs/{en,ru}/html), building it
+    on demand; None when unavailable and the repo is optional."""
+    src = {lang: repo / f"build/dev/docs/{lang}/html" for lang in ("en", "ru")}
+    if all(p.is_dir() for p in src.values()):
+        return src
+    build_dir = repo / "build/dev"
+    if not build_dir.is_dir():
+        if required:
             sys.exit(
                 "error: the core build/dev directory is missing — run\n"
                 "  cmake --preset dev\n"
                 "in the core repository first (the site needs its Doxygen output)")
-        print("building the Doxygen docs (target doc) ...")
-        subprocess.run(["cmake", "--build", str(build_dir), "--target", "doc"],
-                       check=True)
-    for lang, path in src.items():
-        dst = out / lang / "api"
-        if dst.exists():
-            shutil.rmtree(dst)
-        shutil.copytree(path, dst)
-        print(f"API docs ({lang}) -> {dst.relative_to(out.parent)}/")
+        print(f"warning: {repo} has no build/dev — its API docs are skipped")
+        return None
+    print(f"building the Doxygen docs in {repo} (target doc) ...")
+    subprocess.run(["cmake", "--build", str(build_dir), "--target", "doc"],
+                   check=True)
+    return src
+
+
+def style_doxygen_tree(api_dir: Path, lang_dir: Path, site_root: Path) -> None:
+    """Restyle a copied Doxygen tree with the p33r0x theme: drop in the
+    override stylesheet and inject the site top bar into every page. The
+    repos keep their stock Doxygen — the theme lives here only."""
+    css_name = "p33r0x-doxygen.css"
+    shutil.copyfile(HERE / "theme" / "doxygen.css", api_dir / css_name)
+    for page in sorted(api_dir.rglob("*.html")):
+        rel_css = os.path.relpath(api_dir, page.parent).replace(os.sep, "/")
+        rel_lang = os.path.relpath(lang_dir, page.parent).replace(os.sep, "/")
+        rel_site = os.path.relpath(site_root, page.parent).replace(os.sep, "/")
+        rel_css = "" if rel_css == "." else rel_css + "/"
+        rel_lang = "" if rel_lang == "." else rel_lang + "/"
+        rel_site = "" if rel_site == "." else rel_site + "/"
+        topbar = (
+            '<div class="p33r0x-topbar">'
+            f'<a class="p33r0x-brand" href="{rel_lang}index.html">'
+            f'<img src="{rel_site}img/logo.svg" alt="" width="20" height="20">'
+            "<span>p33r0x docs</span></a>"
+            '<span class="p33r0x-topbar-links">'
+            '<a href="https://p33r0x.io">p33r0x.io</a>'
+            '<a href="https://github.com/p33r0x">GitHub</a>'
+            "</span></div>"
+        )
+        html = page.read_text(encoding="utf-8")
+        html = html.replace(
+            "</head>", f'<link rel="stylesheet" href="{rel_css}{css_name}">\n</head>', 1)
+        html = re.sub(r"<body[^>]*>",
+                      lambda m: m.group(0) + "\n" + topbar, html, count=1)
+        page.write_text(html, encoding="utf-8")
+
+
+def install_api(repo_src: dict, out: Path, lang: str, api_name: str) -> None:
+    dst = out / lang / api_name
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(repo_src[lang], dst)
+    style_doxygen_tree(dst, out / lang, out)
+    print(f"API docs ({api_name}, {lang}) -> {dst.relative_to(out.parent)}/")
 
 
 # --- main ----------------------------------------------------------------------
@@ -378,8 +423,14 @@ def main() -> None:
             built += 1
             print(f"{lang}/{page['slug']}.html")
 
-    # The API documentation (Doxygen from the core build).
-    ensure_doxygen(core, out)
+    # The API documentation (Doxygen from the core and the bot builds).
+    core_src = doxygen_src(core, required=True)
+    for lang in ("en", "ru"):
+        install_api(core_src, out, lang, "api")
+    bot_src = doxygen_src(bot, required=False)
+    if bot_src is not None:
+        for lang in ("en", "ru"):
+            install_api(bot_src, out, lang, "api-bot")
 
     print(f"done: {built} pages + 2 indexes + landing + API docs -> {out}")
 

@@ -8,7 +8,8 @@ Same style as [p33r0x.io](https://p33r0x.io) (console/cyberpunk).
 
 - python3 with mistune (`dev-python/mistune`);
 - a configured core build: `cmake --preset dev` (the script also runs
-  `cmake --build build/dev --target doc` on demand for the API docs).
+  `cmake --build build/dev --target doc` on demand for the API docs);
+- the bot build is optional — without it the bot API docs are skipped.
 
 ## Build
 
@@ -23,9 +24,12 @@ Repository locations can be overridden: `--core`, `--bot`, `--top`, `--out`.
 
 - `build_site.py` — the builder: markdown → HTML (mistune, table/task-list
   plugins), heading ids + a contents box for long documents, local-link
-  remapping, Doxygen copy;
+  remapping, Doxygen copy + theme injection;
 - `templates/` — the page templates (document page, landing);
 - `css/`, `js/`, `img/` — the theme (from p33r0x.io + the docs styles);
+- `theme/doxygen.css` — the p33r0x console theme for the Doxygen output:
+  the builder injects it (plus a top bar) into the copied API trees, so
+  the core/bot repositories keep their stock Doxygen;
 - `site/` — the generated site (not in git).
 
 The generated tree:
@@ -34,8 +38,9 @@ The generated tree:
 site/
 ├── index.html   landing (RU/EN; first visit follows the browser language)
 ├── ru/          Russian docs: plan, versioning, i18n, risks, phase0,
-│                core README, bot README + api/ (Doxygen RU)
-└── en/          English docs: core README, bot README + api/ (Doxygen EN)
+│                core README, bot README + api/ (core Doxygen RU)
+│                + api-bot/ (bot Doxygen RU)
+└── en/          English docs: core README, bot README + api/ + api-bot/
 ```
 
 PLAN.md, VERSIONING.md, I18N.md, RISKS.md and PHASE0.md exist in Russian

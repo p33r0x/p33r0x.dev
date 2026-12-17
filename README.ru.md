@@ -8,7 +8,8 @@
 
 - python3 с mistune (`dev-python/mistune`);
 - настроенная сборка ядра: `cmake --preset dev` (для API-доков скрипт сам
-  вызовет `cmake --build build/dev --target doc`).
+  вызовет `cmake --build build/dev --target doc`); сборка бота —
+  опциональна, без неё API бота пропускается.
 
 ## Сборка
 
@@ -24,9 +25,12 @@
 
 - `build_site.py` — сборщик: markdown → HTML (mistune, плагины table/
   task-list), id заголовков + оглавление для длинных документов,
-  ремап локальных ссылок, копирование Doxygen;
+  ремап локальных ссылок, копирование Doxygen + внедрение темы;
 - `templates/` — шаблоны страниц (doc-страница, лендинг);
 - `css/`, `js/`, `img/` — тема (из p33r0x.io + стили документации);
+- `theme/doxygen.css` — консольная тема p33r0x для вывода Doxygen:
+  сборщик внедряет её (плюс верхнюю панель) в копии API-деревьев, поэтому
+  в репозиториях ядра/бота Doxygen остаётся сток;
 - `site/` — собранный сайт (в git не попадает).
 
 Дерево результата:
@@ -35,8 +39,9 @@
 site/
 ├── index.html   лендинг (RU/EN; при первом визите — язык браузера)
 ├── ru/          русские доки: план, версионность, i18n, риски, фаза 0,
-│                README ядра, README бота + api/ (Doxygen RU)
-└── en/          английские доки: README ядра, README бота + api/ (Doxygen EN)
+│                README ядра, README бота + api/ (Doxygen ядра RU)
+│                + api-bot/ (Doxygen бота RU)
+└── en/          английские доки: README ядра, README бота + api/ + api-bot/
 ```
 
 PLAN.md, VERSIONING.md, I18N.md, RISKS.md и PHASE0.md существуют только
