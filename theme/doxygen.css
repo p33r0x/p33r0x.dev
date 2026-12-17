@@ -198,40 +198,69 @@ a:hover {
   letter-spacing: 2px;
 }
 
-/* --- the injected top bar --- */
+/* --- the injected site header (the same one as the docs pages) --- */
 
-.p33r0x-topbar {
+.p33r0x-docs-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 18px;
-  background: #050805;
+  padding: 14px 18px;
   border-bottom: 1px solid #17331f;
+  background: #050805;
   font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace,
                "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: 13px;
 }
 
-.p33r0x-topbar a {
-  color: #2fe86a;
+.p33r0x-docs-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
 }
 
-.p33r0x-topbar a:hover {
+.p33r0x-docs-header .brand-logo {
+  filter: drop-shadow(0 0 6px rgba(47, 232, 106, 0.4));
+}
+
+.p33r0x-docs-header .wordmark {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
   color: #33ff77;
   text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
 }
 
-.p33r0x-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  letter-spacing: 1px;
+.p33r0x-docs-header .wordmark-dim {
+  color: #5f7a66;
+  font-size: 14px;
+  letter-spacing: 2px;
 }
 
-.p33r0x-topbar-links {
+.p33r0x-docs-header nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.p33r0x-docs-header nav a {
+  color: #5f7a66;
+  text-decoration: none;
+}
+
+.p33r0x-docs-header nav a:hover,
+.p33r0x-docs-header nav a.active {
+  color: #33ff77;
+  text-shadow: 0 0 8px rgba(51, 255, 119, 0.35);
+}
+
+.p33r0x-docs-header .lang-switch a {
+  color: #5f7a66;
+}
+
+.p33r0x-docs-header .lang-switch a:hover {
+  color: #33ff77;
 }

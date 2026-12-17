@@ -307,34 +307,55 @@ def doxygen_src(repo: Path, required: bool):
     return src
 
 
-def style_doxygen_tree(api_dir: Path, lang_dir: Path, site_root: Path) -> None:
+def _rel(target: Path, start: Path) -> str:
+    """The relative prefix from start to target (always with a trailing /
+    or empty when they are the same directory)."""
+    r = os.path.relpath(target, start).replace(os.sep, "/")
+    return "" if r == "." else r + "/"
+
+
+def style_doxygen_tree(api_dir: Path, lang_dir: Path, site_root: Path,
+                       lang: str, api_name: str) -> None:
     """Restyle a copied Doxygen tree with the p33r0x theme: drop in the
-    override stylesheet and inject the site top bar into every page. The
+    override stylesheet and inject the site header (the same one as the
+    docs pages: brand, navigation, language switch) into every page. The
     repos keep their stock Doxygen — the theme lives here only."""
     css_name = "p33r0x-doxygen.css"
     shutil.copyfile(HERE / "theme" / "doxygen.css", api_dir / css_name)
+    other = "en" if lang == "ru" else "ru"
+    other_label = other.upper()
     for page in sorted(api_dir.rglob("*.html")):
-        rel_css = os.path.relpath(api_dir, page.parent).replace(os.sep, "/")
-        rel_lang = os.path.relpath(lang_dir, page.parent).replace(os.sep, "/")
-        rel_site = os.path.relpath(site_root, page.parent).replace(os.sep, "/")
-        rel_css = "" if rel_css == "." else rel_css + "/"
-        rel_lang = "" if rel_lang == "." else rel_lang + "/"
-        rel_site = "" if rel_site == "." else rel_site + "/"
-        topbar = (
-            '<div class="p33r0x-topbar">'
-            f'<a class="p33r0x-brand" href="{rel_lang}index.html">'
-            f'<img src="{rel_site}img/logo.svg" alt="" width="20" height="20">'
-            "<span>p33r0x docs</span></a>"
-            '<span class="p33r0x-topbar-links">'
-            '<a href="https://p33r0x.io">p33r0x.io</a>'
-            '<a href="https://github.com/p33r0x">GitHub</a>'
-            "</span></div>"
+        rel_css = _rel(api_dir, page.parent)
+        rel_lang = _rel(lang_dir, page.parent)
+        rel_site = _rel(site_root, page.parent)
+        # The language switch points at the twin page in the other language
+        # tree (Doxygen generates the same file names per language).
+        rel_other = _rel(site_root / other / api_name, page.parent)
+        nav = []
+        for href, label in NAV[lang]:
+            if href.startswith(("http://", "https://")):
+                nav.append(f'<a href="{href}">{label}</a>')
+                continue
+            active = ' class="active"' if href == f"{api_name}/index.html" else ""
+            nav.append(f'<a href="{rel_lang}{href}"{active}>{label}</a>')
+        header = (
+            '<header class="p33r0x-docs-header">'
+            f'<a class="brand" href="{rel_lang}index.html">'
+            f'<img class="brand-logo" src="{rel_site}img/logo.svg" alt="" '
+            'width="34" height="34">'
+            '<span class="wordmark">p33r0x</span>'
+            '<span class="wordmark-dim">docs</span></a>'
+            f'<nav>{"".join(nav)}'
+            f'<span class="lang-switch">'
+            f'<a href="{rel_other}{page.name}">{other_label}</a>'
+            "</span></nav>"
+            "</header>"
         )
         html = page.read_text(encoding="utf-8")
         html = html.replace(
             "</head>", f'<link rel="stylesheet" href="{rel_css}{css_name}">\n</head>', 1)
         html = re.sub(r"<body[^>]*>",
-                      lambda m: m.group(0) + "\n" + topbar, html, count=1)
+                      lambda m: m.group(0) + "\n" + header, html, count=1)
         page.write_text(html, encoding="utf-8")
 
 
@@ -343,7 +364,7 @@ def install_api(repo_src: dict, out: Path, lang: str, api_name: str) -> None:
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(repo_src[lang], dst)
-    style_doxygen_tree(dst, out / lang, out)
+    style_doxygen_tree(dst, out / lang, out, lang, api_name)
     print(f"API docs ({api_name}, {lang}) -> {dst.relative_to(out.parent)}/")
 
 

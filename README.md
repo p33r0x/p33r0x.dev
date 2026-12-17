@@ -28,8 +28,9 @@ Repository locations can be overridden: `--core`, `--bot`, `--top`, `--out`.
 - `templates/` — the page templates (document page, landing);
 - `css/`, `js/`, `img/` — the theme (from p33r0x.io + the docs styles);
 - `theme/doxygen.css` — the p33r0x console theme for the Doxygen output:
-  the builder injects it (plus a top bar) into the copied API trees, so
-  the core/bot repositories keep their stock Doxygen;
+  the builder injects it (plus the site header with the navigation and
+  the language switch) into the copied API trees, so the core/bot
+  repositories keep their stock Doxygen;
 - `site/` — the generated site (not in git).
 
 The generated tree:
