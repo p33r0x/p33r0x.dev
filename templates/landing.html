@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>p33r0x docs</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <main class="landing">
+    <pre class="hero-mark" aria-hidden="true">
+         .-"""-.
+       /   .-.   \
+      |   ( o )   |
+       \   '-'   /
+         '-...-'</pre>
+    <h1 class="wordmark big">p33r0x</h1>
+    <p class="tagline"><span class="lang ru">Документация проекта</span><span class="lang en">Project documentation</span></p>
+    <p class="cta landing-cta">
+      <a class="btn" id="lang-ru" href="ru/index.html">[ RU ]</a>
+      <a class="btn" id="lang-en" href="en/index.html">[ EN ]</a>
+    </p>
+    <p class="landing-hint"><span class="lang ru">Язык по умолчанию выбран браузером — выбор сохраняется.</span><span class="lang en">The default language follows your browser; the choice is remembered.</span></p>
+  </main>
+
+  <script>
+    // Set the page language from the browser (the .lang.ru/.lang.en spans
+    // are toggled by the html[data-lang] CSS rules); on the first visit
+    // also follow it into the docs — afterwards (e.g. via the back
+    // button) the buttons stay and nothing redirects.
+    (function () {
+      var lang = (navigator.language || "en").toLowerCase();
+      lang = lang.indexOf("ru") === 0 ? "ru" : "en";
+      document.documentElement.setAttribute("data-lang", lang);
+      document.documentElement.setAttribute("lang", lang);
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem("p33r0x-landing-seen") === "1";
+      } catch (e) { /* storage disabled */ }
+      if (seen) {
+        return;
+      }
+      try {
+        sessionStorage.setItem("p33r0x-landing-seen", "1");
+      } catch (e) { /* storage disabled */ }
+      location.replace(lang + "/index.html");
+    })();
+  </script>
+</body>
+</html>

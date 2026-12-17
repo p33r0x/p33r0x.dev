@@ -1,0 +1,51 @@
+# p33r0x.dev
+
+The project documentation site — a static site built from the markdown
+sources of the sibling repositories and the Doxygen output of the core.
+Same style as [p33r0x.io](https://p33r0x.io) (console/cyberpunk).
+
+## Requirements
+
+- python3 with mistune (`dev-python/mistune`);
+- a configured core build: `cmake --preset dev` (the script also runs
+  `cmake --build build/dev --target doc` on demand for the API docs).
+
+## Build
+
+```sh
+./build_site.py                  # output -> ./site (gitignored)
+./build_site.py --with-security  # also render SECURITY.md (the audit)
+```
+
+Repository locations can be overridden: `--core`, `--bot`, `--top`, `--out`.
+
+## Structure
+
+- `build_site.py` — the builder: markdown → HTML (mistune, table/task-list
+  plugins), heading ids + a contents box for long documents, local-link
+  remapping, Doxygen copy;
+- `templates/` — the page templates (document page, landing);
+- `css/`, `js/`, `img/` — the theme (from p33r0x.io + the docs styles);
+- `site/` — the generated site (not in git).
+
+The generated tree:
+
+```
+site/
+├── index.html   landing (RU/EN; first visit follows the browser language)
+├── ru/          Russian docs: plan, versioning, i18n, risks, phase0,
+│                core README, bot README + api/ (Doxygen RU)
+└── en/          English docs: core README, bot README + api/ (Doxygen EN)
+```
+
+PLAN.md, VERSIONING.md, I18N.md, RISKS.md and PHASE0.md exist in Russian
+only — the English index links them with a "(RU)" note.
+
+## Deployment
+
+Any static host: copy `site/` into the nginx root (or publish via GitHub
+Pages). There is no server-side logic.
+
+Russian version: [README.ru.md](README.ru.md).
+
+SPDX-License-Identifier: GPL-3.0-or-later

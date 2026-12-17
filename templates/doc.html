@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" data-lang="{{lang}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <img class="brand-logo" src="../img/logo.svg" alt="" width="34" height="34">
+      <span class="wordmark">p33r0x</span>
+      <span class="wordmark-dim">docs</span>
+    </a>
+    <nav class="site-nav">
+      {{nav}}
+      <span class="lang-switch">
+        <a href="{{other_url}}">{{other_label}}</a>
+      </span>
+    </nav>
+  </header>
+
+  <main class="doc-main">
+    <div class="prose">
+{{content}}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p class="slogan"><span class="lang ru">Не доверяй — проверяй.</span><span class="lang en">Trust nothing. Verify everything.</span></p>
+    <p class="meta">GPL-3.0-or-later | 2026 p33r0x contributors · <a href="https://p33r0x.io">p33r0x.io</a></p>
+  </footer>
+</body>
+</html>

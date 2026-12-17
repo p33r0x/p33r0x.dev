@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Alexey Shvetsov <alexxyum@gmail.com>
+"""Build the p33r0x.dev static documentation site.
+
+The markdown sources come from the sibling repositories (core, bot) and
+the top-level directory (SECURITY.md); the API documentation is the
+Doxygen output of the core build (built on demand via cmake, target
+`doc`). The result is a fully static site in --out (default: ./site) —
+deploy it to any static host (nginx root, GitHub Pages, ...).
+
+Requirements: python3 with mistune (dev-python/mistune); cmake + the
+configured core build for the Doxygen part.
+
+Usage:
+    ./build_site.py [--core PATH] [--bot PATH] [--top PATH] [--out PATH]
+                    [--with-security]
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+try:
+    import mistune
+except ImportError:
+    sys.exit("error: mistune not found — install dev-python/mistune")
+
+# --- page definitions --------------------------------------------------------
+#
+# src: language -> (repo, path relative to the repo root). The repos are
+# resolved from --core / --bot / --top (defaults: the sibling directories).
+# "optional" pages are only built with --with-security.
+
+PAGES = [
+    {
+        "slug": "readme",
+        "src": {"ru": ("core", "README.ru.md"), "en": ("core", "README.en.md")},
+        "title": {"ru": "README ядра", "en": "Core README"},
+    },
+    {
+        "slug": "bot",
+        "src": {"ru": ("bot", "README.ru.md"), "en": ("bot", "README.en.md")},
+        "title": {"ru": "README бота", "en": "Bot README"},
+    },
+    {
+        "slug": "plan",
+        "src": {"ru": ("core", "PLAN.md")},
+        "title": {"ru": "План разработки"},
+    },
+    {
+        "slug": "versioning",
+        "src": {"ru": ("core", "docs/VERSIONING.md")},
+        "title": {"ru": "Версионность протокола"},
+    },
+    {
+        "slug": "i18n",
+        "src": {"ru": ("core", "docs/I18N.md")},
+        "title": {"ru": "Локализация (gettext)"},
+    },
+    {
+        "slug": "risks",
+        "src": {"ru": ("core", "docs/RISKS.md")},
+        "title": {"ru": "Риски проекта"},
+    },
+    {
+        "slug": "phase0",
+        "src": {"ru": ("core", "docs/PHASE0.md")},
+        "title": {"ru": "Крипто-PoC (фаза 0)"},
+    },
+    {
+        "slug": "security",
+        "src": {"ru": ("top", "SECURITY.md")},
+        "title": {"ru": "Аудит безопасности"},
+        "optional": True,
+    },
+]
+
+# Navigation per language: (href, label).
+NAV = {
+    "ru": [
+        ("index.html", "доки"),
+        ("plan.html", "план"),
+        ("versioning.html", "версионность"),
+        ("i18n.html", "i18n"),
+        ("risks.html", "риски"),
+        ("phase0.html", "фаза 0"),
+        ("api/index.html", "API"),
+        ("https://github.com/p33r0x", "GitHub"),
+    ],
+    "en": [
+        ("index.html", "docs"),
+        ("readme.html", "readme"),
+        ("bot.html", "bot"),
+        ("api/index.html", "API"),
+        ("https://github.com/p33r0x", "GitHub"),
+    ],
+}
+
+# Local markdown links remapped into the site: basename -> per-language
+# href (relative to a page of that language).
+DOC_LINKS = {
+    "PLAN.md": {"ru": "plan.html", "en": "../ru/plan.html"},
+    "VERSIONING.md": {"ru": "versioning.html", "en": "../ru/versioning.html"},
+    "I18N.md": {"ru": "i18n.html", "en": "../ru/i18n.html"},
+    "RISKS.md": {"ru": "risks.html", "en": "../ru/risks.html"},
+    "PHASE0.md": {"ru": "phase0.html", "en": "../ru/phase0.html"},
+    "README.ru.md": {"ru": "readme.html", "en": "../ru/readme.html"},
+    "README.en.md": {"ru": "../en/readme.html", "en": "readme.html"},
+    "SECURITY.md": {"ru": "security.html", "en": "../ru/security.html"},
+}
+
+# --- markdown conversion ------------------------------------------------------
+
+MD = mistune.create_markdown(plugins=["table", "task_lists"])
+
+_TAG_RE = re.compile(r"<[^>]+>")
+_HEADING_RE = re.compile(r"<h([23])>(.*?)</h\1>", re.S)
+
+
+def slugify(text: str) -> str:
+    """A URL-safe slug from a heading's visible text (unicode kept)."""
+    text = _TAG_RE.sub("", text).strip().lower()
+    text = re.sub(r"[^\w\- ]", "", text, flags=re.UNICODE)
+    text = re.sub(r" +", "-", text)
+    text = re.sub(r"-+", "-", text).strip("-")
+    return text or "sec"
+
+
+def add_heading_ids(html_text: str):
+    """Add id attributes to the h2/h3 headings; return (html, headings).
+
+    headings is a list of (level, visible_text, id) in document order.
+    """
+    headings = []
+    used = {}
+
+    def repl(m):
+        level, inner = m.group(1), m.group(2)
+        text = _TAG_RE.sub("", inner).strip()
+        hid = slugify(text)
+        n = used.get(hid, 0)
+        used[hid] = n + 1
+        if n:
+            hid = f"{hid}-{n}"
+        headings.append((level, text, hid))
+        return f'<h{level} id="{hid}">{inner}</h{level}>'
+
+    return _HEADING_RE.sub(repl, html_text), headings
+
+
+def build_toc(headings, lang: str) -> str:
+    """The contents box for long documents (4+ h2 headings)."""
+    if sum(1 for h in headings if h[0] == "2") < 4:
+        return ""
+    title = "Содержание" if lang == "ru" else "Contents"
+    items = []
+    for level, text, hid in headings:
+        cls = ' class="l3"' if level == "3" else ""
+        items.append(f'<li{cls}><a href="#{hid}">{text}</a></li>')
+    return (
+        f'<nav class="toc" aria-label="{title}">'
+        f'<div class="toc-title">{title}</div>'
+        f'<ul>{"".join(items)}</ul></nav>'
+    )
+
+
+def insert_toc(html_text: str, toc: str) -> str:
+    """Put the TOC right after the document's first h1 (or at the top)."""
+    if not toc:
+        return html_text
+    parts = html_text.split("</h1>", 1)
+    if len(parts) == 2:
+        return parts[0] + "</h1>" + toc + parts[1]
+    return toc + html_text
+
+
+def remap_links(html_text: str, lang: str) -> str:
+    """Point local markdown links at the generated site pages."""
+
+    def fix(m):
+        target = m.group(1)
+        if target.startswith(("http://", "https://", "#", "mailto:")):
+            return m.group(0)
+        base = target.rsplit("/", 1)[-1]
+        entry = DOC_LINKS.get(base)
+        if entry is None or lang not in entry:
+            return m.group(0)
+        return f'href="{entry[lang]}"'
+
+    return re.sub(r'href="([^"]+)"', fix, html_text)
+
+
+# --- page rendering -----------------------------------------------------------
+
+
+def load_template(templates: Path, name: str) -> str:
+    return (templates / name).read_text(encoding="utf-8")
+
+
+def fill(template: str, values: dict) -> str:
+    for key, value in values.items():
+        template = template.replace("{{" + key + "}}", value)
+    return template
+
+
+def build_nav(lang: str, current: str) -> str:
+    items = []
+    for href, label in NAV[lang]:
+        cls = ' class="active"' if href == current else ""
+        items.append(f'<a href="{href}"{cls}>{label}</a>')
+    return "\n      ".join(items)
+
+
+def other_lang_link(page: dict, lang: str):
+    """The language-switch target for a page: its twin, else the other home."""
+    other = "en" if lang == "ru" else "ru"
+    label = other.upper()
+    if other in page["src"]:
+        return f"../{other}/{page['slug']}.html", label
+    return f"../{other}/index.html", label
+
+
+def render_doc_page(templates: Path, lang: str, title: str, nav_current: str,
+                    content: str, toc: str, page: dict) -> str:
+    other_url, other_label = other_lang_link(page, lang)
+    return fill(load_template(templates, "doc.html"), {
+        "lang": lang,
+        "title": f"{title} — p33r0x docs",
+        "nav": build_nav(lang, nav_current),
+        "content": insert_toc(content, toc),
+        "other_url": other_url,
+        "other_label": other_label,
+    })
+
+
+def index_cards(lang: str) -> str:
+    """The document grid on the language index pages."""
+    if lang == "ru":
+        cards = [
+            ("plan.html", "План разработки",
+             "Архитектура, криптография, протокол, фазы. Только на русском."),
+            ("versioning.html", "Версионность протокола",
+             "Криптонаборы, миграция, постквантовый путь. (RU)"),
+            ("i18n.html", "Локализация (gettext)",
+             "Дизайн и workflow локализации. (RU)"),
+            ("risks.html", "Риски проекта", "Реестр рисков. (RU)"),
+            ("phase0.html", "Крипто-PoC (фаза 0)",
+             "Проверка криптографических примитивов. (RU)"),
+            ("readme.html", "README ядра", "Сборка, установка, CLI."),
+            ("bot.html", "README бота", "IRC-бот rendezvous."),
+            ("api/index.html", "API (Doxygen)", "Справочник кода: EN и RU."),
+        ]
+    else:
+        cards = [
+            ("readme.html", "Core README", "Build, install, CLI."),
+            ("bot.html", "Bot README", "The IRC rendezvous bot."),
+            ("api/index.html", "API (Doxygen)", "The code reference: EN and RU."),
+            ("../ru/plan.html", "Development plan", "RU only."),
+            ("../ru/versioning.html", "Protocol versioning", "RU only."),
+            ("../ru/i18n.html", "Localization", "RU only."),
+            ("../ru/risks.html", "Risks", "RU only."),
+            ("../ru/phase0.html", "Crypto PoC (phase 0)", "RU only."),
+        ]
+    out = []
+    for href, name, desc in cards:
+        out.append(
+            f'<a class="card doc-card" href="{href}">'
+            f"<h3>{name}</h3><p>{desc}</p></a>"
+        )
+    return '<div class="grid">\n' + "\n".join(out) + "\n</div>"
+
+
+# --- Doxygen ------------------------------------------------------------------
+
+
+def ensure_doxygen(core: Path, out: Path) -> None:
+    """Copy the core Doxygen output (EN + RU) into the site; build it first
+    when missing."""
+    src = {"en": core / "build/dev/docs/en/html",
+           "ru": core / "build/dev/docs/ru/html"}
+    if not all(p.is_dir() for p in src.values()):
+        build_dir = core / "build/dev"
+        if not build_dir.is_dir():
+            sys.exit(
+                "error: the core build/dev directory is missing — run\n"
+                "  cmake --preset dev\n"
+                "in the core repository first (the site needs its Doxygen output)")
+        print("building the Doxygen docs (target doc) ...")
+        subprocess.run(["cmake", "--build", str(build_dir), "--target", "doc"],
+                       check=True)
+    for lang, path in src.items():
+        dst = out / lang / "api"
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(path, dst)
+        print(f"API docs ({lang}) -> {dst.relative_to(out.parent)}/")
+
+
+# --- main ----------------------------------------------------------------------
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    parser.add_argument("--core", type=Path, default=Path("../p33r0x"),
+                        help="the core repository (default: ../p33r0x)")
+    parser.add_argument("--bot", type=Path, default=Path("../p33r0x-irc-bot"),
+                        help="the bot repository (default: ../p33r0x-irc-bot)")
+    parser.add_argument("--top", type=Path, default=None,
+                        help="the project top directory (default: the core's parent)")
+    parser.add_argument("--out", type=Path, default=Path("site"),
+                        help="the output directory (default: ./site)")
+    parser.add_argument("--with-security", action="store_true",
+                        help="also render SECURITY.md (the audit report)")
+    args = parser.parse_args()
+
+    core = args.core.resolve()
+    bot = args.bot.resolve()
+    top = (args.top.resolve() if args.top else core.parent)
+    out = args.out.resolve()
+    roots = {"core": core, "bot": bot, "top": top}
+    templates = Path(__file__).resolve().parent / "templates"
+
+    if not core.is_dir():
+        sys.exit(f"error: core repository not found: {core}")
+    out.mkdir(parents=True, exist_ok=True)
+
+    # Static assets (theme, logo, landing script).
+    here = Path(__file__).resolve().parent
+    for sub in ("css", "js", "img"):
+        dst = out / sub
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(here / sub, dst)
+
+    # Landing page.
+    shutil.copyfile(templates / "landing.html", out / "index.html")
+
+    # Language index pages (the document grids).
+    for lang in ("ru", "en"):
+        title = "Документация" if lang == "ru" else "Documentation"
+        content = index_cards(lang)
+        page = fill(load_template(templates, "doc.html"), {
+            "lang": lang,
+            "title": f"{title} — p33r0x docs",
+            "nav": build_nav(lang, "index.html"),
+            "content": content,
+            "other_url": f"../{'en' if lang == 'ru' else 'ru'}/index.html",
+            "other_label": "EN" if lang == "ru" else "RU",
+        })
+        (out / lang).mkdir(exist_ok=True)
+        (out / lang / "index.html").write_text(page, encoding="utf-8")
+        print(f"{lang}/index.html")
+
+    # Document pages.
+    built = 0
+    for page in PAGES:
+        if page.get("optional") and not args.with_security:
+            continue
+        for lang, (repo, rel) in page["src"].items():
+            src_path = roots[repo] / rel
+            if not src_path.is_file():
+                print(f"warning: missing source {src_path} — skipped")
+                continue
+            body = MD(src_path.read_text(encoding="utf-8"))
+            body, headings = add_heading_ids(body)
+            toc = build_toc(headings, lang)
+            body = remap_links(body, lang)
+            html = render_doc_page(templates, lang, page["title"][lang],
+                                   f"{page['slug']}.html", body, toc, page)
+            (out / lang).mkdir(exist_ok=True)
+            (out / lang / f"{page['slug']}.html").write_text(html, encoding="utf-8")
+            built += 1
+            print(f"{lang}/{page['slug']}.html")
+
+    # The API documentation (Doxygen from the core build).
+    ensure_doxygen(core, out)
+
+    print(f"done: {built} pages + 2 indexes + landing + API docs -> {out}")
+
+
+if __name__ == "__main__":
+    main()
