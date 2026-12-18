@@ -214,6 +214,19 @@ h3 { font-size: 16px; color: var(--green-soft); margin: 0 0 8px; }
 
 .card p { margin: 0; color: var(--fg); font-size: 14px; }
 
+/* Index page: document group headings (category labels above each grid). */
+.prose h2.doc-group {
+  margin: 34px 0 14px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--green-soft);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.prose h2.doc-group:first-child { margin-top: 6px; }
+
 /* ------------------------------ diagrams -------------------------------- */
 
 .diagram {

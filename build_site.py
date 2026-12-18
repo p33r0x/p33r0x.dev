@@ -81,6 +81,12 @@ PAGES = [
         "title": {"ru": "Крипто-PoC (фаза 0)", "en": "Crypto PoC (phase 0)"},
     },
     {
+        "slug": "seed-node",
+        "src": {"ru": ("core", "docs/SEED_NODE.ru.md"),
+                "en": ("core", "docs/SEED_NODE.en.md")},
+        "title": {"ru": "Развёртывание seed-узла", "en": "Deploying the seed node"},
+    },
+    {
         "slug": "security",
         "src": {"ru": ("top", "SECURITY.md")},
         "title": {"ru": "Аудит безопасности"},
@@ -97,6 +103,7 @@ NAV = {
         ("i18n.html", "i18n"),
         ("risks.html", "риски"),
         ("phase0.html", "фаза 0"),
+        ("seed-node.html", "seed-узел"),
         ("api/index.html", "API"),
         ("api-bot/index.html", "API бота"),
         ("https://github.com/p33r0x", "GitHub"),
@@ -108,6 +115,7 @@ NAV = {
         ("i18n.html", "i18n"),
         ("risks.html", "risks"),
         ("phase0.html", "phase0"),
+        ("seed-node.html", "seed node"),
         ("readme.html", "readme"),
         ("bot.html", "bot"),
         ("api/index.html", "API"),
@@ -129,6 +137,8 @@ DOC_LINKS = {
     "RISKS.en.md": {"ru": "../en/risks.html", "en": "risks.html"},
     "PHASE0.ru.md": {"ru": "phase0.html", "en": "../ru/phase0.html"},
     "PHASE0.en.md": {"ru": "../en/phase0.html", "en": "phase0.html"},
+    "SEED_NODE.ru.md": {"ru": "seed-node.html", "en": "../ru/seed-node.html"},
+    "SEED_NODE.en.md": {"ru": "../en/seed-node.html", "en": "seed-node.html"},
     "README.ru.md": {"ru": "readme.html", "en": "../ru/readme.html"},
     "README.en.md": {"ru": "../en/readme.html", "en": "readme.html"},
     "SECURITY.md": {"ru": "security.html", "en": "../ru/security.html"},
@@ -302,46 +312,65 @@ def render_doc_page(templates: Path, lang: str, title: str, nav_current: str,
 
 
 def index_cards(lang: str) -> str:
-    """The document grid on the language index pages."""
+    """The document grid on the language index pages, grouped by type: a
+    section heading (category label) above each grid of cards."""
     if lang == "ru":
-        cards = [
-            ("plan.html", "План разработки",
-             "Архитектура, криптография, протокол, фазы."),
-            ("versioning.html", "Версионность протокола",
-             "Криптонаборы, миграция, постквантовый путь."),
-            ("i18n.html", "Локализация (gettext)",
-             "Дизайн и workflow локализации."),
-            ("risks.html", "Риски проекта", "Реестр рисков."),
-            ("phase0.html", "Крипто-PoC (фаза 0)",
-             "Проверка криптографических примитивов."),
-            ("readme.html", "README ядра", "Сборка, установка, CLI."),
-            ("bot.html", "README бота", "IRC-бот rendezvous."),
-            ("api/index.html", "API ядра (Doxygen)", "Справочник кода ядра: EN и RU."),
-            ("api-bot/index.html", "API бота (Doxygen)", "Справочник кода бота: EN и RU."),
+        groups = [
+            ("Начало работы и развёртывание", [
+                ("readme.html", "README ядра", "Сборка, установка, CLI."),
+                ("bot.html", "README бота", "IRC-бот rendezvous."),
+                ("seed-node.html", "Развёртывание seed-узла",
+                 "VPS: relayd, DHT, addr-echo, DNS-seed."),
+            ]),
+            ("Архитектура и проект", [
+                ("plan.html", "План разработки",
+                 "Архитектура, криптография, протокол, фазы."),
+                ("versioning.html", "Версионность протокола",
+                 "Криптонаборы, миграция, постквантовый путь."),
+                ("i18n.html", "Локализация (gettext)",
+                 "Дизайн и workflow локализации."),
+                ("risks.html", "Риски проекта", "Реестр рисков."),
+                ("phase0.html", "Крипто-PoC (фаза 0)",
+                 "Проверка криптографических примитивов."),
+            ]),
+            ("Справочник API", [
+                ("api/index.html", "API ядра (Doxygen)", "Справочник кода ядра: EN и RU."),
+                ("api-bot/index.html", "API бота (Doxygen)", "Справочник кода бота: EN и RU."),
+            ]),
         ]
     else:
-        cards = [
-            ("plan.html", "Development plan",
-             "Architecture, crypto, protocol, phases."),
-            ("versioning.html", "Protocol versioning",
-             "Crypto suites, migration, the PQ path."),
-            ("i18n.html", "Localization (gettext)",
-             "Design and workflow."),
-            ("risks.html", "Project risks", "The risk register."),
-            ("phase0.html", "Crypto PoC (phase 0)",
-             "Verification of the GOST primitives."),
-            ("readme.html", "Core README", "Build, install, CLI."),
-            ("bot.html", "Bot README", "The IRC rendezvous bot."),
-            ("api/index.html", "Core API (Doxygen)", "The core code reference: EN and RU."),
-            ("api-bot/index.html", "Bot API (Doxygen)", "The bot code reference: EN and RU."),
+        groups = [
+            ("Getting started and deployment", [
+                ("readme.html", "Core README", "Build, install, CLI."),
+                ("bot.html", "Bot README", "The IRC rendezvous bot."),
+                ("seed-node.html", "Deploying the seed node",
+                 "VPS: relayd, DHT, addr-echo, DNS-seed."),
+            ]),
+            ("Architecture and project", [
+                ("plan.html", "Development plan",
+                 "Architecture, crypto, protocol, phases."),
+                ("versioning.html", "Protocol versioning",
+                 "Crypto suites, migration, the PQ path."),
+                ("i18n.html", "Localization (gettext)",
+                 "Design and workflow."),
+                ("risks.html", "Project risks", "The risk register."),
+                ("phase0.html", "Crypto PoC (phase 0)",
+                 "Verification of the GOST primitives."),
+            ]),
+            ("API reference", [
+                ("api/index.html", "Core API (Doxygen)", "The core code reference: EN and RU."),
+                ("api-bot/index.html", "Bot API (Doxygen)", "The bot code reference: EN and RU."),
+            ]),
         ]
     out = []
-    for href, name, desc in cards:
-        out.append(
-            f'<a class="card doc-card" href="{href}">'
-            f"<h3>{name}</h3><p>{desc}</p></a>"
-        )
-    return '<div class="grid">\n' + "\n".join(out) + "\n</div>"
+    for title, cards in groups:
+        out.append(f'<h2 class="doc-group">{title}</h2>')
+        items = [
+            f'<a class="card doc-card" href="{href}"><h3>{name}</h3><p>{desc}</p></a>'
+            for href, name, desc in cards
+        ]
+        out.append('<div class="grid">\n' + "\n".join(items) + "\n</div>")
+    return "\n".join(out)
 
 
 # --- Doxygen ------------------------------------------------------------------
