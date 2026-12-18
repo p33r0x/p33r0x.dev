@@ -94,32 +94,20 @@ PAGES = [
     },
 ]
 
-# Navigation per language: (href, label).
+# Navigation per language: (href, label). Kept minimal and identical across
+# languages - the individual documents are grouped by type on the index page
+# (and cross-linked from DOC_LINKS), so the top menu carries only the homes
+# and the external links. The RU/EN switch is rendered separately
+# (lang_switch_html), not part of this list.
 NAV = {
     "ru": [
         ("index.html", "доки"),
-        ("plan.html", "план"),
-        ("versioning.html", "версионность"),
-        ("i18n.html", "i18n"),
-        ("risks.html", "риски"),
-        ("phase0.html", "фаза 0"),
-        ("seed-node.html", "seed-узел"),
-        ("api/index.html", "API"),
-        ("api-bot/index.html", "API бота"),
+        ("https://p33r0x.io", "p33r0x.io"),
         ("https://github.com/p33r0x", "GitHub"),
     ],
     "en": [
         ("index.html", "docs"),
-        ("plan.html", "plan"),
-        ("versioning.html", "versioning"),
-        ("i18n.html", "i18n"),
-        ("risks.html", "risks"),
-        ("phase0.html", "phase0"),
-        ("seed-node.html", "seed node"),
-        ("readme.html", "readme"),
-        ("bot.html", "bot"),
-        ("api/index.html", "API"),
-        ("api-bot/index.html", "bot API"),
+        ("https://p33r0x.io", "p33r0x.io"),
         ("https://github.com/p33r0x", "GitHub"),
     ],
 }
