@@ -93,6 +93,13 @@ PAGES = [
         "title": {"ru": "Развёртывание seed-узла", "en": "Deploying the seed node"},
     },
     {
+        "slug": "relay-guide",
+        "src": {"ru": ("core", "docs/RELAY_GUIDE.ru.md"),
+                "en": ("core", "docs/RELAY_GUIDE.en.md")},
+        "title": {"ru": "Руководство оператора реле",
+                  "en": "Relay operation guide"},
+    },
+    {
         "slug": "threat-model",
         "src": {"ru": ("core", "docs/THREAT_MODEL.ru.md"),
                 "en": ("core", "docs/THREAT_MODEL.en.md")},
@@ -141,6 +148,8 @@ DOC_LINKS = {
     "PHASE0.en.md": {"ru": "../en/phase0.html", "en": "phase0.html"},
     "SEED_NODE.ru.md": {"ru": "seed-node.html", "en": "../ru/seed-node.html"},
     "SEED_NODE.en.md": {"ru": "../en/seed-node.html", "en": "seed-node.html"},
+    "RELAY_GUIDE.ru.md": {"ru": "relay-guide.html", "en": "../ru/relay-guide.html"},
+    "RELAY_GUIDE.en.md": {"ru": "../en/relay-guide.html", "en": "relay-guide.html"},
     "THREAT_MODEL.ru.md": {"ru": "threat-model.html", "en": "../ru/threat-model.html"},
     "THREAT_MODEL.en.md": {"ru": "../en/threat-model.html", "en": "threat-model.html"},
     "README.ru.md": {"ru": "readme.html", "en": "../ru/readme.html"},
@@ -334,6 +343,8 @@ def index_cards(lang: str) -> str:
                 ("bot.html", "README бота", "IRC-бот rendezvous."),
                 ("seed-node.html", "Развёртывание seed-узла",
                  "VPS: relayd, DHT, addr-echo, DNS-seed."),
+                ("relay-guide.html", "Руководство оператора реле",
+                 "Эксплуатация: федерация, мониторинг, траблшутинг."),
             ]),
             ("Архитектура и проект", [
                 ("plan.html", "План разработки",
@@ -362,6 +373,8 @@ def index_cards(lang: str) -> str:
                 ("bot.html", "Bot README", "The IRC rendezvous bot."),
                 ("seed-node.html", "Deploying the seed node",
                  "VPS: relayd, DHT, addr-echo, DNS-seed."),
+                ("relay-guide.html", "Relay operation guide",
+                 "Operations: federation, monitoring, troubleshooting."),
             ]),
             ("Architecture and project", [
                 ("plan.html", "Development plan",
