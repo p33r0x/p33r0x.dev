@@ -166,6 +166,15 @@ def check_source(path: Path, text: str) -> None:
                 f"({m.group(0)!r}) — the builder serves the sources as HTML; "
                 f"remove it or move it into a fenced code block")
 
+# CI badges live in the git READMEs — they are meaningful on GitHub, but
+# not on the site: the CSP (img-src 'self' data:) blocks the badge images
+# from github.com, and the site stays self-contained (no external requests).
+# The builder strips the badge line when rendering the markdown sources.
+_CI_BADGE_LINE = re.compile(
+    r"^(?:Build status|Статус сборки): "
+    r"\[!\[CI\]\(https://github\.com/[^)]*\)\]\(https://github\.com/[^)]*\)\n?",
+    re.MULTILINE)
+
 _TAG_RE = re.compile(r"<[^>]+>")
 _HEADING_RE = re.compile(r"<h([23])>(.*?)</h\1>", re.S)
 
@@ -519,6 +528,8 @@ def main() -> None:
                     f"must be complete; make the repository checkouts up to "
                     f"date (the build clones them from GitHub)")
             text = src_path.read_text(encoding="utf-8")
+            # CI badges are GitHub-only; the site strips them (see above).
+            text = _CI_BADGE_LINE.sub("", text)
             check_source(src_path, text)
             body = MD(text)
             body, headings = add_heading_ids(body)
